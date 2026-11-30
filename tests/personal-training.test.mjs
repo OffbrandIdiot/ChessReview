@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {Chess} from '../lib/chess.js';
+import {LearningWorkspace} from '../lib/learning/workspace.js';
+
+const puzzle=()=>({id:'personal-example',fen:new Chess().fen(),solution:['e2e4','e7e5'],rating:1200,themes:[],personal:true,bestScore:{cp:30},solverColor:'w',category:'blunder',context:{gameId:'g1',move:1,phase:'Opening'}});
+async function setup(t,engineResult) {
+  const dom=new JSDOM('<div id="root"><div class="app"></div></div>',{url:'https://extension.test'});
+  const data={};
+  t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({schema:1,puzzles:[{id:'static',fen:new Chess().fen(),solution:['e2e4'],rating:800,themes:[]}]})}));
+  const storage={async get(key){return {[key]:structuredClone(data[key])};},async set(values){Object.assign(data,structuredClone(values));}};
+  const w=new LearningWorkspace({document:dom.window.document,storage,settings:()=>({engineDepth:14,moveAnim:false,uiAnim:false}),makePiece:(piece,color)=>{
+    const img=dom.window.document.createElement('img');img.dataset.piece=color+piece.toUpperCase();return img;
+  }});
+  t.mock.method(w,'waitForPuzzleReply',async()=>true);
+  w.personalPuzzles=[puzzle()];
+  if(engineResult)w.createAnalysisEngine=async()=>({analyse:async(...args)=>engineResult(...args),terminate(){},stop(){},cancelPending(){}});
+  await w.open();
+  await w.startPuzzleSelection(w.personalPuzzles);
+  t.after(async()=>{await w.close();dom.window.close();});
+  return {w,data,dom};
+}
+
+test('personal puzzles accept a different first move when Stockfish verifies equivalent play',async t=>{
+  let calls=0;
+  const {w}=await setup(t,async(fen,depth,multipv,history)=>{
+    calls++;assert.equal(depth,14);assert.deepEqual(history,{initialFen:new Chess().fen(),moves:['d2d4']});
+    return {score:{cp:5},bestmove:'d7d5',pv:'d7d5 c2c4'};
+  });
+  const p=w.personalPuzzles[0];
+  await w.submitPuzzle('d2d4');
+  assert.equal(calls,1);
+  assert.deepEqual(p.solution,['d2d4','d7d5','c2c4']);
+  assert.equal(w.puzzleMoves[0],'d2d4');
+  assert.equal(w.activity.step,2);
+  assert.equal(w.feedback.status,'info');
+});
+
+test('an objectively inferior alternative is rejected normally',async t=>{
+  const {w}=await setup(t,async()=>({score:{cp:100},bestmove:'d7d5',pv:'d7d5 c2c4'}));
+  await w.submitPuzzle('a2a3');
+  assert.equal(w.activity.mistakes,1);
+  assert.equal(w.feedback.status,'incorrect');
+});
+
+test('an unavailable engine leaves an alternative ungraded instead of counting it wrong',async t=>{
+  const {w}=await setup(t,null);
+  await w.submitPuzzle('d2d4');
+  assert.equal(w.activity.mistakes,0);
+  assert.equal(w.feedback.status,'inconclusive');
+  assert.match(w.feedback.feedback,/not been counted wrong/i);
+});
