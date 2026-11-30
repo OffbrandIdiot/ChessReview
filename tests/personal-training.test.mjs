@@ -14,9 +14,9 @@ async function setup(t,engineResult) {
     const img=dom.window.document.createElement('img');img.dataset.piece=color+piece.toUpperCase();return img;
   }});
   t.mock.method(w,'waitForPuzzleReply',async()=>true);
-  w.personalPuzzles=[puzzle()];
   if(engineResult)w.createAnalysisEngine=async()=>({analyse:async(...args)=>engineResult(...args),terminate(){},stop(){},cancelPending(){}});
   await w.open();
+  w.personalPuzzles=[puzzle()];
   await w.startPuzzleSelection(w.personalPuzzles);
   t.after(async()=>{await w.close();dom.window.close();});
   return {w,data,dom};
