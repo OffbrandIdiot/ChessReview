@@ -24,6 +24,7 @@ test('extracts only the reviewed player’s blunders, mistakes and missed tactic
   assert.deepEqual(puzzles.map(p=>p.category),['blunder','mistake']);
   assert.equal(puzzles[0].fen,input.positions[0].fen);
   assert.deepEqual(puzzles[0].solution,['d2d4','d7d5']);
+  assert.deepEqual(puzzles[0].bestLine,['d2d4','d7d5']);
   assert.equal(puzzles[0].personal,true);
   assert.equal(puzzles[0].solverColor,'w');
   assert.equal(puzzles[0].context.phase,'Opening');
