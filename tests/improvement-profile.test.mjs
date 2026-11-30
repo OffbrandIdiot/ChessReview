@@ -38,7 +38,7 @@ test('ignores other-side moves, unsupported grades and incomplete engine lines',
   assert.equal(buildImprovementPuzzles(input).length,0);
   input.side='w';input.bests[0]=null;
   assert.equal(buildImprovementPuzzles(input).length,1);
-  input.classifications[1]='good';
+  input.classifications[1]='good';input.classifications[3]='good';
   assert.equal(buildImprovementPuzzles(input).length,0);
 });
 
