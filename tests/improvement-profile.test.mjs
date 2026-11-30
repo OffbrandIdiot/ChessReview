@@ -28,6 +28,8 @@ test('extracts only the reviewed player’s blunders, mistakes and missed tactic
   assert.equal(puzzles[0].solverColor,'w');
   assert.equal(puzzles[0].context.phase,'Opening');
   assert.equal(puzzles[0].context.opening,'Italian Game');
+  assert.equal(puzzles[0].context.playedSan,'e4');
+  assert.equal(puzzles[0].context.bestSan,'d4');
   assert.equal(puzzles[0].context.lossCp,112);
   assert.equal(puzzles[0].rating,1400);
 });
