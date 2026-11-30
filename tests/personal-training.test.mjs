@@ -51,3 +51,17 @@ test('an unavailable engine leaves an alternative ungraded instead of counting i
   assert.equal(w.feedback.status,'inconclusive');
   assert.match(w.feedback.feedback,/not been counted wrong/i);
 });
+
+test('personal practice schedules mistakes soon and clean solves farther apart',async t=>{
+  const {w}=await setup(t,async()=>({score:{cp:0},bestmove:'e7e5',pv:'e7e5'}));
+  const p=w.personalPuzzles[0];
+  await w.submitPuzzle('a2a3');
+  let record=w.store.value.puzzles[p.id];
+  assert.equal(record.streak,0);
+  assert.ok(record.dueAt>Date.now()&&record.dueAt<Date.now()+7*60*60*1000);
+  await w.startPuzzleSelection([p]);
+  await w.submitPuzzle('e2e4');
+  record=w.store.value.puzzles[p.id];
+  assert.equal(record.streak,1);
+  assert.ok(record.dueAt>Date.now()+23*60*60*1000);
+});
