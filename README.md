@@ -3,8 +3,10 @@
 > **Fork notice:** This repository is a modified fork of [T-Julsgaard/Chess-Review](https://github.com/T-Julsgaard/Chess-Review). It retains the upstream project's GPL-3.0 licensing and applicable third-party notices. This fork is independently maintained and is not the original project.
 >
 > **Modifications in this fork**
-> - Added this fork notice and modification log to identify the project as a derivative of the upstream repository.
-> - No functional code changes have been made yet; future changes will be listed here.
+> - Added a local improvement profile that records blunders, mistakes and missed tactics from completed reviews when the player's side is known.
+> - Added a personalized training destination in the learning workspace, with interactive puzzles generated from those reviewed positions.
+> - Added Stockfish verification for alternative first moves in personal puzzles; if verification is unavailable, the move is left ungraded rather than counted wrong.
+> - Added tests for local profile extraction, deduplication and personalized puzzle move verification.
 
 Free, open-source game review for your online chess games, powered by Stockfish NNUE running
 locally in your browser. One click turns any **Chess.com** or **Lichess** game into a full
@@ -37,6 +39,7 @@ Click the image below to watch the introduction video.
 - **Recoverable analysis errors** with a Retry button; unfinished reviews are not
   saved as completed games.
 - **Analysis runs on your machine** — game lookup requests go directly to the chess platforms; no developer backend or analytics.
+- **Personal improvement training** — review recurring blunders, mistakes and missed tactics across analyzed games, then solve interactive puzzles built from your own positions. The profile and puzzle progress stay in local extension storage; personal puzzle alternatives are checked with Stockfish.
 - **Player profile** — open **Playstyle** for a shareable recap of your games: results, hours, rating journey, openings, your historical twin, signature moves, rival, streaks, comebacks, habits by hour and weekday, clock habits and how your games end, each drawn on the board. Built from the public game archive in seconds; an optional 2–30 minute local engine check adds accuracy figures. Share as a link or a card.
 
 ## Usage
