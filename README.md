@@ -1,5 +1,11 @@
 # Chess Review
 
+> **Fork notice:** This repository is a modified fork of [T-Julsgaard/Chess-Review](https://github.com/T-Julsgaard/Chess-Review). It retains the upstream project's GPL-3.0 licensing and applicable third-party notices. This fork is independently maintained and is not the original project.
+>
+> **Modifications in this fork**
+> - Added this fork notice and modification log to identify the project as a derivative of the upstream repository.
+> - No functional code changes have been made yet; future changes will be listed here.
+
 Free, open-source game review for your online chess games, powered by Stockfish NNUE running
 locally in your browser. One click turns any **Chess.com** or **Lichess** game into a full
 review — accuracy scores, move-by-move classifications, an evaluation graph, and an estimated
