@@ -5,7 +5,7 @@
 > **Modifications in this fork**
 > - Added a local improvement profile that records blunders, mistakes and missed tactics from completed reviews when the player's side is known.
 > - Added a personalized training destination in the learning workspace, with interactive puzzles generated from those reviewed positions and spaced-repetition scheduling.
-> - Added Stockfish verification for alternative first moves in personal puzzles; if verification is unavailable, the move is left ungraded rather than counted wrong.
+> - Added Stockfish verification for alternative moves throughout personal puzzles; if verification is unavailable, the move is left ungraded rather than counted wrong.
 > - Added tests for local profile extraction, deduplication and personalized puzzle move verification.
 
 Free, open-source game review for your online chess games, powered by Stockfish NNUE running
