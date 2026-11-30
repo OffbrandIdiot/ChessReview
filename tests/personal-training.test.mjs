@@ -26,7 +26,7 @@ test('personal puzzles accept a different first move when Stockfish verifies equ
   let calls=0;
   const {w}=await setup(t,async(fen,depth,multipv,history)=>{
     calls++;assert.equal(depth,14);assert.deepEqual(history,{initialFen:new Chess().fen(),moves:['d2d4']});
-    return {score:{cp:5},bestmove:'d7d5',pv:'d7d5 c2c4'};
+    return {score:{cp:-5},bestmove:'d7d5',pv:'d7d5 c2c4'};
   });
   const p=w.personalPuzzles[0];
   await w.submitPuzzle('d2d4');
