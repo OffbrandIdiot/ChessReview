@@ -30,6 +30,7 @@ import { panelScale, panelGroupBounds, scalePanelGroup, movePanelGroup } from ".
 import { fullHdReferenceLayout, viewportGrowth } from "./lib/full-hd-layout.js";
 import { createScreenPreviewContext, loadScreenPreviewController } from "./lib/screen-previews.js";
 import { rememberAnalyzedGame, historyGame, inferredPlayer, inferredPlayerProfile, PLAYER_HISTORY_KEY } from "./lib/player-history.js";
+import {saveImprovementReview} from "./lib/improvement-profile.js";
 import { identityForGame, knownAccounts, IDENTITY_KEY } from "./lib/identity.js";
 import { loadProfileWorkspace, loadProfileStory } from "./lib/profile-loader.js";
 import { createReviewEffects } from "./lib/review-effects.js";
@@ -8687,7 +8688,12 @@ function saveToLibrary() {
     const snapshot = structuredClone({id, pendingKey, rec, analysis, noMistakes, failed:false});
     _pendingReviewSaves.set(pendingKey, snapshot);
     renderReviewSaveStatus();
-    return persistReviewSnapshot(snapshot);
+    const profileSave = S.playerKnown ? saveImprovementReview({
+      gameId:id, positions:S.positions, bests:S.bests, classifications:S.classif, side:S.meSide,
+      rating:parseInt(S.players[S.meSide].rating,10)||null, opening:S.opening?.name||'',
+      url:(S.meta&&S.meta.url)||'', date:S.headers.UTCDate||S.headers.Date||'', result:myResult(),
+    },browserAPI.storage.local).catch(error=>{console.warn("improvement profile save failed",error);return null;}) : Promise.resolve(null);
+    return Promise.all([persistReviewSnapshot(snapshot),profileSave]).then(([saved])=>saved);
   } catch (e) { console.warn("library save failed", e); }
 }
 let _librarySelection = 0;
