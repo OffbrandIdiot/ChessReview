@@ -53,7 +53,7 @@ test('an unavailable engine leaves an alternative ungraded instead of counting i
 });
 
 test('personal practice schedules mistakes soon and clean solves farther apart',async t=>{
-  const {w}=await setup(t,async()=>({score:{cp:0},bestmove:'e7e5',pv:'e7e5'}));
+  const {w}=await setup(t,async()=>({score:{cp:100},bestmove:'e7e5',pv:'e7e5'}));
   const p=w.personalPuzzles[0];
   await w.submitPuzzle('a2a3');
   let record=w.store.value.puzzles[p.id];
