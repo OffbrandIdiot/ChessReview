@@ -54,4 +54,9 @@ test('saves a deduplicated local profile and aggregates recurring patterns',asyn
   assert.equal(profile.puzzles.length,2);
   assert.equal(profile.games.length,1);
   assert.equal(profile.totalMistakes,2);
+  input.classifications.fill(null);
+  profile=await saveImprovementReview(input,storage);
+  assert.equal(profile.gamesAnalyzed,1,'clean analyzed games still count');
+  assert.equal(profile.totalMistakes,0);
+  assert.equal(profile.puzzles.length,0,'stale positions disappear when the game is reviewed cleanly');
 });
