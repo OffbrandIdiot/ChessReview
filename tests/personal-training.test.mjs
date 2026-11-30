@@ -83,3 +83,16 @@ test('equivalent alternatives are checked again on later player turns',async t=>
   assert.equal(w.activity.step,4);
   assert.equal(w.activity.mistakes,0);
 });
+
+test('the My progress destination shows cross-game patterns and due personal positions',async t=>{
+  const {w,data}=await setup(t,null);
+  const p={...puzzle(),context:{gameId:'g1',move:12,phase:'Middlegame',opening:'Italian Game',playedSan:'Qh4',bestSan:'Nf3',createdAt:Date.now()}};
+  data['improvement:v1']={schema:1,puzzles:[p],games:[{id:'g1'}],gameIds:['g1'],totalGames:1,updatedAt:Date.now()};
+  await w.navigate('my-training');
+  assert.equal(w.root.querySelector('[data-focus="my-training"]').getAttribute('aria-current'),'page');
+  assert.match(w.root.textContent,/Your improvement profile/);
+  assert.match(w.root.textContent,/1 games reviewed/);
+  assert.match(w.root.textContent,/1 due for review/);
+  assert.match(w.root.textContent,/Played Qh4 · Engine preferred Nf3/);
+  assert.ok(w.root.querySelector('[data-focus="practice-due"]'));
+});
