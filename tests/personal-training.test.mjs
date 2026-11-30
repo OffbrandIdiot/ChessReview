@@ -5,7 +5,7 @@ import {Chess} from '../lib/chess.js';
 import {LearningWorkspace} from '../lib/learning/workspace.js';
 
 const puzzle=()=>({id:'personal-example',fen:new Chess().fen(),solution:['e2e4','e7e5'],rating:1200,themes:[],personal:true,bestScore:{cp:30},solverColor:'w',category:'blunder',context:{gameId:'g1',move:1,phase:'Opening'}});
-async function setup(t,engineResult) {
+async function setup(t,engineResult,personalPuzzle=puzzle()) {
   const dom=new JSDOM('<div id="root"><div class="app"></div></div>',{url:'https://extension.test'});
   const data={};
   t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({schema:1,puzzles:[{id:'static',fen:new Chess().fen(),solution:['e2e4'],rating:800,themes:[]}]})}));
@@ -16,7 +16,7 @@ async function setup(t,engineResult) {
   t.mock.method(w,'waitForPuzzleReply',async()=>true);
   if(engineResult)w.createAnalysisEngine=async()=>({analyse:async(...args)=>engineResult(...args),terminate(){},stop(){},cancelPending(){}});
   await w.open();
-  w.personalPuzzles=[puzzle()];
+  w.personalPuzzles=[personalPuzzle];
   await w.startPuzzleSelection(w.personalPuzzles);
   t.after(async()=>{await w.close();dom.window.close();});
   return {w,data,dom};
@@ -64,4 +64,22 @@ test('personal practice schedules mistakes soon and clean solves farther apart',
   record=w.store.value.puzzles[p.id];
   assert.equal(record.streak,1);
   assert.ok(record.dueAt>Date.now()+23*60*60*1000);
+});
+
+test('equivalent alternatives are checked again on later player turns',async t=>{
+  const personal={...puzzle(),solution:['e2e4','e7e5','g1f3','b8c6'],bestLine:['e2e4','e7e5','g1f3','b8c6']};
+  const calls=[];
+  const {w}=await setup(t,async(fen,depth,multipv,history)=>{
+    calls.push(history.moves);
+    return history.moves.length===2
+      ? {score:{cp:20},bestmove:'g1f3',pv:'g1f3 b8c6'}
+      : {score:{cp:-10},bestmove:'d7d5',pv:'d7d5 c2c4'};
+  },personal);
+  await w.submitPuzzle('e2e4');
+  assert.equal(w.activity.step,2);
+  await w.submitPuzzle('d2d4');
+  assert.deepEqual(calls,[['e2e4','e7e5'],['e2e4','e7e5','d2d4']]);
+  assert.deepEqual(personal.solution,['e2e4','e7e5','d2d4','d7d5','c2c4']);
+  assert.equal(w.activity.step,4);
+  assert.equal(w.activity.mistakes,0);
 });
